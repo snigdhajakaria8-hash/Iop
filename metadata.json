@@ -1,0 +1,6 @@
+{
+  "name": "Ventar Calculator",
+  "description": "Liquid glass calculator with scientific mode, history, live currency checker, unit converter, percentage & BMI tools.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

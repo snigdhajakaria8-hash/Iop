@@ -1,0 +1,106 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidDevice(data, userId) {
+      return data.userId is string && data.userId == userId &&
+        data.company is string && data.company.size() >= 1 && data.company.size() <= 120 &&
+        data.deviceName is string && data.deviceName.size() >= 1 && data.deviceName.size() <= 160 &&
+        data.modelNumber is string && data.modelNumber.size() >= 1 && data.modelNumber.size() <= 120 &&
+        data.codeName is string && data.codeName.size() >= 1 && data.codeName.size() <= 120 &&
+        data.androidVersion is string && data.androidVersion.size() >= 1 && data.androidVersion.size() <= 80 &&
+        data.sessionCount is int && data.sessionCount >= 1 && data.sessionCount <= 1000000 &&
+        data.createdAt is timestamp && data.createdAt <= request.time &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidCalculation(data, userId) {
+      return data.userId is string && data.userId == userId &&
+        data.expression is string && data.expression.size() >= 1 && data.expression.size() <= 500 &&
+        data.result is string && data.result.size() >= 1 && data.result.size() <= 120 &&
+        data.scientificMode is bool &&
+        data.createdAt is timestamp && data.createdAt <= request.time &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    match /users/{userId}/devices/{deviceId} {
+      allow get: if isOwner(userId) && isValidId(deviceId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+        isValidId(deviceId) &&
+        incoming().keys().hasAll([
+          'userId', 'company', 'deviceName', 'modelNumber',
+          'codeName', 'androidVersion', 'sessionCount', 'createdAt', 'updatedAt'
+        ]) &&
+        incoming().keys().hasOnly([
+          'userId', 'company', 'deviceName', 'modelNumber',
+          'codeName', 'androidVersion', 'sessionCount', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidDevice(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+        isValidId(deviceId) &&
+        isValidDevice(incoming(), userId) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'company', 'deviceName', 'modelNumber', 'codeName',
+          'androidVersion', 'sessionCount', 'updatedAt'
+        ]);
+
+      allow delete: if isOwner(userId) && isValidId(deviceId);
+    }
+
+    match /users/{userId}/calculations/{calcId} {
+      allow get: if isOwner(userId) && isValidId(calcId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+        isValidId(calcId) &&
+        incoming().keys().hasAll([
+          'userId', 'expression', 'result', 'scientificMode', 'createdAt', 'updatedAt'
+        ]) &&
+        incoming().keys().hasOnly([
+          'userId', 'expression', 'result', 'scientificMode', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidCalculation(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+        isValidId(calcId) &&
+        isValidCalculation(incoming(), userId) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'expression', 'result', 'scientificMode', 'updatedAt'
+        ]);
+
+      allow delete: if isOwner(userId) && isValidId(calcId);
+    }
+  }
+}

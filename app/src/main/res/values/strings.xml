@@ -1,0 +1,17 @@
+<resources>
+    <string name="app_name">Ventar Calculator</string>
+    <string name="nav_calculator">Calculator</string>
+    <string name="nav_scientific">Scientific</string>
+    <string name="nav_history">History</string>
+    <string name="nav_currency">Currency Checker</string>
+    <string name="nav_unit_converter">Unit Converter</string>
+    <string name="nav_percentage_bmi">Percentage &amp; BMI</string>
+    <string name="nav_settings">Settings</string>
+    <string name="cd_open_menu">Open navigation menu</string>
+    <string name="cd_back">Navigate back</string>
+    <string name="action_back">Back</string>
+    <string name="cd_delete_history">Delete history</string>
+    <string name="cd_swap">Swap units or currencies</string>
+    <string name="cd_backspace">Backspace</string>
+    <string name="cd_rates_chart">Toggle rates list</string>
+</resources>

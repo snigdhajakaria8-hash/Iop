@@ -1,0 +1,115 @@
+{
+  "entities": {
+    "CloudRegisteredDevice": {
+      "title": "Cloud Registered Device",
+      "description": "A phone model registered by the user's Hunting System and synced across their devices.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "company": {
+          "type": "string",
+          "description": "Device manufacturer/company from Build.MANUFACTURER."
+        },
+        "deviceName": {
+          "type": "string",
+          "description": "Formatted device name."
+        },
+        "modelNumber": {
+          "type": "string",
+          "description": "Hardware model number from Build.MODEL."
+        },
+        "codeName": {
+          "type": "string",
+          "description": "Android device codename from Build.DEVICE."
+        },
+        "androidVersion": {
+          "type": "string",
+          "description": "Android OS version string."
+        },
+        "sessionCount": {
+          "type": "integer",
+          "description": "Number of times this device opened the app."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the device was first registered. Client writes FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the device was last seen. Client writes FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "company",
+        "deviceName",
+        "modelNumber",
+        "codeName",
+        "androidVersion",
+        "sessionCount",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CloudCalculation": {
+      "title": "Cloud Calculation",
+      "description": "A saved calculator expression and result synced across the user's devices.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "expression": {
+          "type": "string",
+          "description": "Formatted calculator expression."
+        },
+        "result": {
+          "type": "string",
+          "description": "Formatted result string."
+        },
+        "scientificMode": {
+          "type": "boolean",
+          "description": "Whether the calculation was made in Scientific mode."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when saved. Client writes FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when last updated. Client writes FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "expression",
+        "result",
+        "scientificMode",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/devices/{deviceId}": {
+      "schema": {
+        "$ref": "#/entities/CloudRegisteredDevice"
+      },
+      "description": "User-scoped registered devices synced by the Hunting System."
+    },
+    "/users/{userId}/calculations/{calcId}": {
+      "schema": {
+        "$ref": "#/entities/CloudCalculation"
+      },
+      "description": "User-scoped calculation history synced across devices."
+    }
+  }
+}
